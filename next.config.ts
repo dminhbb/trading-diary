@@ -12,8 +12,10 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cloudflare Workers cần bản `workerd` của pg-cloudflare; không khai báo thì build chỉ chép bản rỗng.
+  outputFileTracingIncludes: { "/*": ["./node_modules/pg-cloudflare/**"] },
+  // Không bật cacheComponents: trên Cloudflare Workers nó làm Worker treo (lỗi 1101). OpenNext chưa hỗ trợ đầy đủ,
+  // xem https://github.com/opennextjs/opennextjs-cloudflare/pull/1318.
   // Mặc định nằm góc trái dưới, đè lên nút mở rộng sidebar.
   devIndicators: { position: "bottom-right" },
   turbopack: {

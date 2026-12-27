@@ -1,6 +1,7 @@
+import bcrypt from "bcryptjs";
 import { describe, expect, it } from "vitest";
 import { createFailureLimiter } from "@/lib/auth/limiter";
-import { generateTemporaryPassword, hashPassword, verifyPassword } from "@/lib/auth/password";
+import { generateTemporaryPassword, hashPassword, needsRehash, verifyPassword } from "@/lib/auth/password";
 import { validatePassword, validateUsername } from "@/lib/auth/rules";
 
 describe("validateUsername", () => {
@@ -22,7 +23,7 @@ describe("validatePassword", () => {
     expect(validatePassword("a".repeat(72))).toBe(true);
   });
 
-  it("từ chối ngắn hơn 8 hoặc dài hơn 72 byte (bcrypt cắt phần thừa)", () => {
+  it("từ chối ngắn hơn 8 hoặc dài hơn 72 byte (giới hạn từ thời bcrypt)", () => {
     expect(validatePassword("1234567")).toBe(false);
     expect(validatePassword("a".repeat(73))).toBe(false);
     expect(validatePassword("ậ".repeat(25))).toBe(false); // 25 ký tự nhưng 75 byte
@@ -30,12 +31,34 @@ describe("validatePassword", () => {
 });
 
 describe("password", () => {
-  it("hash bcrypt và kiểm tra được", async () => {
+  // Gói Cloudflare Workers miễn phí chỉ cho 10 ms CPU mỗi request nên dùng scrypt chi phí thấp.
+  it("hash scrypt chi phí thấp và kiểm tra được", async () => {
     const hash = await hashPassword("mat-khau-123");
-    expect(hash).toMatch(/^\$2[aby]\$12\$/);
+
+    expect(hash).toMatch(/^scrypt\$1024\$8\$1\$[A-Za-z0-9_-]{22}\$[A-Za-z0-9_-]{43}$/);
     expect(await verifyPassword("mat-khau-123", hash)).toBe(true);
     expect(await verifyPassword("mat-khau-124", hash)).toBe(false);
+    expect(needsRehash(hash)).toBe(false);
   });
+
+  it("mỗi lần hash dùng salt riêng", async () => {
+    expect(await hashPassword("mat-khau-123")).not.toBe(await hashPassword("mat-khau-123"));
+  });
+
+  it("vẫn kiểm tra được mật khẩu bcrypt cũ và đánh dấu cần hash lại", async () => {
+    const legacy = await bcrypt.hash("mat-khau-123", 4);
+
+    expect(await verifyPassword("mat-khau-123", legacy)).toBe(true);
+    expect(await verifyPassword("mat-khau-124", legacy)).toBe(false);
+    expect(needsRehash(legacy)).toBe(true);
+  });
+
+  it.each(["", "scrypt$", "scrypt$1024$8$1$abc", "scrypt$x$8$1$abc$def", "khong-phai-hash"])(
+    "hash hỏng %j thì không khớp mật khẩu nào",
+    async (hash) => {
+      expect(await verifyPassword("mat-khau-123", hash)).toBe(false);
+    },
+  );
 
   it("sinh mật khẩu tạm hợp lệ và khác nhau mỗi lần", () => {
     const first = generateTemporaryPassword();

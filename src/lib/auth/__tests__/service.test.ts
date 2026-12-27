@@ -1,3 +1,4 @@
+import bcrypt from "bcryptjs";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { changePassword, getUserByToken, login, logout } from "@/lib/auth/service";
 import { createTestPool, DEFAULT_PASSWORD, insertUser, resetDatabase } from "../../../../test/db";
@@ -23,6 +24,30 @@ afterAll(async () => {
 });
 
 describe("login", () => {
+  const storedHash = async () =>
+    (await db.query<{ password_hash: string }>("SELECT password_hash FROM users WHERE username = 'minh'")).rows[0]
+      .password_hash;
+  const useLegacyHash = async () =>
+    db.query("UPDATE users SET password_hash = $1 WHERE username = 'minh'", [await bcrypt.hash(DEFAULT_PASSWORD, 4)]);
+
+  it("đăng nhập bằng mật khẩu bcrypt cũ thì tự chuyển sang hash mới", async () => {
+    await useLegacyHash();
+
+    await expect(signIn()).resolves.toMatchObject({ user: { username: "minh" } });
+
+    expect(await storedHash()).toMatch(/^scrypt\$/);
+    await expect(signIn()).resolves.toMatchObject({ user: { username: "minh" } });
+  });
+
+  it("sai mật khẩu thì giữ nguyên hash cũ", async () => {
+    await useLegacyHash();
+    const before = await storedHash();
+
+    await expect(signIn("minh", "sai-mat-khau")).rejects.toMatchObject({ code: "WRONG_PASSWORD" });
+
+    expect(await storedHash()).toBe(before);
+  });
+
   it("trả token và user, không lộ mật khẩu hash", async () => {
     const result = await signIn();
 

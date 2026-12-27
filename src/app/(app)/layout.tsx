@@ -4,9 +4,6 @@ import { Sidebar } from "@/components/layout/Sidebar";
 import { DialogHost } from "@/components/ui/dialogs";
 import { getSessionUser } from "@/lib/session";
 
-// Trang cần đăng nhập luôn chờ đọc session ở server, nên không kiểm tra "instant navigation".
-export const instant = false;
-
 /** Khung cho các trang cần đăng nhập. */
 async function AuthedShell({ children }: { children: ReactNode }) {
   const user = await getSessionUser();

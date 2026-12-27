@@ -45,3 +45,8 @@ next-env.d.ts
 
 # chung chi CA cua database
 /certs/
+
+# ban build va du lieu tam cua Cloudflare
+/.open-next/
+/.wrangler/
+.dev.vars

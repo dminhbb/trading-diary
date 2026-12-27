@@ -4,9 +4,6 @@ import { getSessionUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Trang chủ · Trading Diary" };
 
-// Trang cần đăng nhập luôn chờ đọc session ở server, nên không kiểm tra "instant navigation".
-export const instant = false;
-
 export default async function HomePage() {
   const user = await getSessionUser();
 

@@ -7,7 +7,7 @@ export const USERNAME_PATTERN = /^[A-Za-z0-9]{3,32}$/;
 export const USERNAME_HINT = "Username dài 3–32 ký tự, chỉ gồm a-z, A-Z, 0-9.";
 
 export const PASSWORD_MIN_BYTES = 8;
-/** bcrypt bỏ qua phần sau byte thứ 72. */
+/** Giới hạn 72 byte giữ theo bcrypt, vì mật khẩu cũ đã hash bằng bcrypt (bỏ qua phần sau byte này). */
 export const PASSWORD_MAX_BYTES = 72;
 export const PASSWORD_HINT = "Mật khẩu dài từ 8 đến 72 ký tự (chữ có dấu tính nhiều hơn một).";
 

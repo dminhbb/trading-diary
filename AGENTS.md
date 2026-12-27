@@ -91,7 +91,22 @@ Mọi thay đổi schema đi qua migration trong `db/migrations/`, kèm file rol
 - Nghiệp vụ ở `src/lib/auth` và `src/lib/users`; route handler chỉ kiểm tra quyền rồi gọi service.
 - API dùng `requireUser` (`src/lib/http.ts`); trang server dùng `getSessionUser` (`src/lib/session.ts`).
   Mỗi trang và API mới phải tự kiểm tra quyền, không dựa vào việc menu bị ẩn.
-- Trang cần đăng nhập đặt trong `src/app/(app)/` và khai báo `export const instant = false`.
+- Trang cần đăng nhập đặt trong `src/app/(app)/`.
+
+# Deploy lên Cloudflare Workers
+
+Ứng dụng chạy ở https://trading-diary.dminhbb.workers.dev, build bằng Workers Builds từ nhánh `main` qua OpenNext
+(`wrangler.jsonc`, `open-next.config.ts`). Trên dashboard: build `npx opennextjs-cloudflare build`, deploy
+`npx opennextjs-cloudflare deploy`.
+
+- **Không deploy từ máy local:** OpenNext nhúng giá trị trong `.env.local` (có mật khẩu database) vào bản build.
+- **Không bật `cacheComponents`** (kéo theo `instant`, `partialPrefetching`, `"use cache"`): Workers bị treo, lỗi 1101.
+- Trên Workers, database đi qua Hyperdrive (binding `HYPERDRIVE`), không dùng `DB_MODE` hay biến `SUPABASE_*`;
+  mỗi request một pool riêng, dùng lại kết nối trong request (`src/lib/db.ts`). Không giữ kết nối hay promise ở cấp
+  module giữa các request.
+- Gói miễn phí chỉ cho 10 ms CPU mỗi request: mật khẩu băm bằng scrypt chi phí thấp (`src/lib/auth/password.ts`),
+  không dùng bcrypt hay tham số nặng. Hash bcrypt cũ phải được đăng nhập một lần ở máy để tự chuyển.
+- Migration vẫn chạy từ máy local với `DB_MODE=supabase`.
 
 # Tài liệu nghiệp vụ
 

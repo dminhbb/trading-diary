@@ -25,7 +25,9 @@ Giai đoạn đầu dùng tài khoản local, đăng nhập bằng **username** 
 
 - Username chỉ gồm `a-z`, `A-Z`, `0-9`, dài 3–32 ký tự; không phân biệt hoa thường.
 
-- Hash mật khẩu bằng Argon2id hoặc bcrypt, salt riêng cho từng mật khẩu.
+- Hash mật khẩu bằng scrypt chi phí thấp (N=1024, r=8, p=1), salt riêng cho từng mật khẩu. Chủ sản phẩm chốt
+  2026-12-27: đây là ứng dụng cá nhân, cần chạy được trong 10 ms CPU của Cloudflare Workers gói miễn phí; chấp nhận
+  việc lộ database thì mật khẩu yếu dễ bị dò ra hơn. Hash bcrypt cũ được thay khi người đó đăng nhập đúng trên máy.
 - Không lưu và không log mật khẩu plaintext.
 - User có trạng thái active/inactive.
 - Có audit log cho thao tác cấp lại mật khẩu.

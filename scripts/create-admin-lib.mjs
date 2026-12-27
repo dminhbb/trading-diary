@@ -1,4 +1,4 @@
-import bcrypt from "bcryptjs";
+import { hashPassword } from "../src/lib/auth/password.ts";
 import {
   PASSWORD_HINT,
   USERNAME_HINT,
@@ -6,7 +6,6 @@ import {
   validateUsername,
 } from "../src/lib/auth/rules.ts";
 
-const BCRYPT_COST = 12;
 const UNIQUE_VIOLATION = "23505";
 
 /** Tạo tài khoản ADMIN. Dùng cho admin đầu tiên, khi chưa ai đăng nhập được để tạo user. */
@@ -14,7 +13,7 @@ export async function createAdmin(db, { username, password }) {
   if (!validateUsername(username)) throw new Error(USERNAME_HINT);
   if (!validatePassword(password)) throw new Error(PASSWORD_HINT);
 
-  const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
+  const passwordHash = await hashPassword(password);
   try {
     await db.query(
       "INSERT INTO users (username, full_name, password_hash, role) VALUES ($1, $1, $2, 'ADMIN')",

@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import type { Pool } from "pg";
 import { withTransaction } from "@/lib/db";
 import { AppError } from "@/lib/errors";
-import { hashPassword, verifyPassword } from "./password";
+import { hashPassword, needsRehash, verifyPassword } from "./password";
 import { PASSWORD_HINT, validatePassword } from "./rules";
 import { type AuthUser, type AuthUserRow, toAuthUser, USER_COLUMNS } from "./user";
 
@@ -80,6 +80,15 @@ export async function login(db: Pool, { username, password, remember }: Credenti
   );
   if (session.rows.length === 0) {
     throw new AppError("INACTIVE", 403, "Tài khoản đang bị khoá. Liên hệ Admin.");
+  }
+
+  if (needsRehash(passwordHash)) {
+    // Chỉ thay khi hash chưa bị ai đổi trong lúc này.
+    await db.query("UPDATE users SET password_hash = $1 WHERE id = $2 AND password_hash = $3", [
+      await hashPassword(password),
+      userId,
+      passwordHash,
+    ]);
   }
 
   await db.query("DELETE FROM sessions WHERE user_id = $1 AND expires_at <= now()", [userId]);
