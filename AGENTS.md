@@ -1,6 +1,6 @@
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
@@ -40,10 +40,13 @@ Mã nguồn ở `src/`, quản lý gói bằng npm, repo GitHub `dminhbb/trading
 |---|---|
 | `npm run dev` | Chạy dev server (http://localhost:3000) |
 | `npm run lint` | ESLint |
+| `npm test` | Vitest (cần PostgreSQL đang chạy và `TEST_DATABASE_URL`) |
+| `npm run db:migrate` | Chạy migration; `-- --test` cho database test, `-- --down` rollback |
+| `npm run admin:create` | Tạo tài khoản admin (gõ mật khẩu ẩn) |
 | `npm run build` | Build production |
 | `npm start` | Chạy bản đã build |
 
-Chưa cài công cụ unit test (chưa có `npm test`); cài trước bước 5 của tính năng đầu tiên.
+Test đặt ở `src/**/__tests__/*.test.ts`, chạy trên database riêng `trading_diary_test` (bị xoá dữ liệu mỗi lần test).
 
 # Đồng bộ với remote trước khi code
 
@@ -58,8 +61,32 @@ commit mà local chưa có, merge/pull trước rồi mới code — làm trên 
 
 # Cơ sở dữ liệu
 
-Chưa chọn cơ sở dữ liệu. Khi chọn, ghi vào mục này: loại DB, biến môi trường, lệnh migrate. Mọi thay đổi
-schema đi qua migration trong `db/migrations/`, kèm file rollback `.down.sql`.
+PostgreSQL 18 portable ở `D:\PORTABLE\pgsql`, database `trading_diary`, role `trading_diary`
+(không phải superuser). Kết nối qua biến `DATABASE_URL` trong `.env.local` (mẫu: `.env.example`).
+
+Cụm PostgreSQL này **dùng chung với các dự án khác**: chỉ đụng tới database `trading_diary`, không
+`initdb` lại, không sửa `postgresql.conf` / `pg_hba.conf`.
+
+Server không chạy sẵn khi mở máy. Kiểm tra và bật bằng PowerShell:
+
+```powershell
+D:\PORTABLE\pgsql\bin\pg_isready.exe -h localhost
+D:\PORTABLE\pgsql\bin\pg_ctl.exe start -D D:\PORTABLE\pgsql\data -l D:\PORTABLE\pgsql\logfile
+```
+
+Mọi thay đổi schema đi qua migration trong `db/migrations/`, kèm file rollback `.down.sql`.
+
+# Cấu trúc đăng nhập và phân quyền
+
+- Nghiệp vụ ở `src/lib/auth` và `src/lib/users`; route handler chỉ kiểm tra quyền rồi gọi service.
+- API dùng `requireUser` (`src/lib/http.ts`); trang server dùng `getSessionUser` (`src/lib/session.ts`).
+  Mỗi trang và API mới phải tự kiểm tra quyền, không dựa vào việc menu bị ẩn.
+- Trang cần đăng nhập đặt trong `src/app/(app)/` và khai báo `export const instant = false`.
+
+# Tài liệu nghiệp vụ
+
+Yêu cầu nghiệp vụ và nguyên tắc thiết kế nằm trong `brd/`: đăng nhập, phân quyền, user
+(`05-auth-rbac-user-management.md`) và UI/UX (`09-ui-ux-prototypes.md`). Đọc file liên quan trước khi viết spec.
 
 # Daily change log
 

@@ -1,26 +1,106 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: #e9eef5;
+  --color-panel: #ffffff;
+  --color-elevated: #eef5ff;
+  --color-line: #cbd6e4;
+  --color-ink: #152033;
+  --color-muted: #5a6a82;
+  --color-accent: #0866ff;
+  --color-accent-strong: #0552cc;
+  --color-success: #137a43;
+  --color-warning: #8a5a00;
+  --color-danger: #c22929;
+  --color-surface-hover: #e3eefd;
+  --color-table-head: #e6edf7;
+  --color-zebra: #f8fafc;
+  --color-nav: #102a56;
+  --color-nav-deep: #0b1f43;
+  --color-nav-active: #1769e8;
+  /* Font hệ thống: Segoe UI; máy không có (macOS, Linux, Android, iOS) dùng font giao diện mặc định. */
+  --font-sans: "Segoe UI", system-ui, sans-serif;
+  --font-mono: var(--font-sans);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --text-app: 12.5px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-app);
+}
+
+@layer base {
+  /* Một kiểu vòng focus cho mọi thứ bấm được; thành phần trên nền tối tự đổi màu. */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  input[type="checkbox"] {
+    accent-color: var(--color-accent);
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-lg border border-line bg-panel;
+  }
+
+  .control {
+    @apply h-[38px] w-full rounded-lg border border-line bg-panel px-3 outline-none
+      pointer-coarse:h-11 focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30
+      disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-danger;
+  }
+
+  .btn {
+    @apply inline-flex h-[38px] items-center justify-center gap-1.5 rounded-lg px-4 font-medium
+      cursor-pointer pointer-coarse:h-11 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply bg-accent text-white hover:bg-accent-strong;
+  }
+
+  .btn-secondary {
+    @apply border border-line bg-elevated text-ink hover:bg-surface-hover;
+  }
+
+  .btn-danger {
+    @apply bg-danger text-white hover:brightness-90;
+  }
+
+  .badge {
+    @apply inline-flex h-8 items-center rounded-full px-3 whitespace-nowrap font-medium;
+  }
+
+  .table-action {
+    @apply inline-flex h-8 items-center justify-center gap-1 rounded-full border px-3 whitespace-nowrap cursor-pointer
+      pointer-coarse:h-10;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(15 23 42 / 0.6);
+  backdrop-filter: blur(4px);
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  dialog::backdrop {
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }
