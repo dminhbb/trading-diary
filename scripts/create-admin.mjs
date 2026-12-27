@@ -4,6 +4,7 @@ import { createInterface } from "node:readline";
 import { Writable } from "node:stream";
 import pg from "pg";
 import { createAdmin } from "./create-admin-lib.mjs";
+import { databaseConfig } from "./db-config.mjs";
 
 let hidden = false;
 const output = new Writable({
@@ -25,12 +26,17 @@ function ask(question, { secret = false } = {}) {
   });
 }
 
-if (!process.env.DATABASE_URL) {
-  console.error("Thiếu biến môi trường DATABASE_URL (xem .env.example).");
+let target;
+try {
+  target = databaseConfig();
+} catch (error) {
+  console.error(error.message);
   process.exit(1);
 }
+const { mode, ...connection } = target;
+console.log(`Tạo admin trên database ${mode} (${new URL(connection.connectionString).host}).`);
 
-const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
+const db = new pg.Client(connection);
 try {
   const username = (await ask("Username: ")).trim();
   const password = await ask("Mật khẩu (không hiện khi gõ): ", { secret: true });

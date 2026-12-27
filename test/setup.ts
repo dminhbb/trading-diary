@@ -1,4 +1,5 @@
 import { testDatabaseUrl } from "./test-database-url";
 
-// Code ứng dụng đọc DATABASE_URL: trong test nó luôn trỏ vào database test.
-process.env.DATABASE_URL = testDatabaseUrl();
+// Trong test, ứng dụng luôn trỏ vào database test ở máy này, kể cả khi .env.local đang đặt DB_MODE=supabase.
+process.env.DB_MODE = "local";
+process.env.LOCAL_DATABASE_URL = testDatabaseUrl();

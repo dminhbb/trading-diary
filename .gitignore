@@ -42,3 +42,6 @@ next-env.d.ts
 
 # mau bien moi truong duoc phep commit
 !.env.example
+
+# chung chi CA cua database
+/certs/

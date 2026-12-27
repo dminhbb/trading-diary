@@ -15,5 +15,7 @@ export default defineConfig({
     setupFiles: ["./test/setup.ts"],
     // Các test dùng chung một database nên chạy tuần tự.
     fileParallelism: false,
+    // bcrypt cố ý chậm: test băm nhiều lần có thể quá 5 giây mặc định trên máy chậm.
+    testTimeout: 20_000,
   },
 });

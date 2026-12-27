@@ -61,8 +61,18 @@ commit mà local chưa có, merge/pull trước rồi mới code — làm trên 
 
 # Cơ sở dữ liệu
 
-PostgreSQL 18 portable ở `D:\PORTABLE\pgsql`, database `trading_diary`, role `trading_diary`
-(không phải superuser). Kết nối qua biến `DATABASE_URL` trong `.env.local` (mẫu: `.env.example`).
+Biến `DB_MODE` trong `.env.local` (mẫu: `.env.example`) chọn database; `scripts/db-config.mjs` đọc nó cho cả
+ứng dụng lẫn script:
+
+- `local` (mặc định): PostgreSQL 18 portable ở `D:\PORTABLE\pgsql`, database `trading_diary`, role
+  `trading_diary` (không phải superuser), biến `LOCAL_DATABASE_URL`.
+- `supabase`: `SUPABASE_DATABASE_URL` (Session pooler), `SUPABASE_DB_PASSWORD`, `SUPABASE_CA_CERT`; luôn kiểm
+  chứng chứng chỉ máy chủ. `npm run db:migrate` và `admin:create` cũng chạy lên Supabase khi ở chế độ này —
+  chỉ làm khi chủ sản phẩm yêu cầu.
+
+Đổi `DB_MODE` xong phải khởi động lại dev server. `npm test` luôn dùng `TEST_DATABASE_URL` ở localhost.
+Mỗi bảng mới trong schema `public` phải bật Row Level Security (có test kiểm tra), vì Supabase mở schema này
+qua Data API.
 
 Cụm PostgreSQL này **dùng chung với các dự án khác**: chỉ đụng tới database `trading_diary`, không
 `initdb` lại, không sửa `postgresql.conf` / `pg_hba.conf`.

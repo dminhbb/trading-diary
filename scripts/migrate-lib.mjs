@@ -5,8 +5,9 @@ import pg from "pg";
 
 const MIGRATIONS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "db", "migrations");
 
-async function withClient(connectionString, work) {
-  const client = new pg.Client({ connectionString });
+/** `target` là chuỗi kết nối hoặc cấu hình của pg (có thể kèm `ssl`). */
+async function withClient(target, work) {
+  const client = new pg.Client(typeof target === "string" ? { connectionString: target } : target);
   await client.connect();
   try {
     await client.query(
@@ -30,12 +31,12 @@ async function inTransaction(client, work) {
 }
 
 /** Chạy mọi migration chưa áp dụng, trả về tên các file vừa chạy. */
-export async function migrateUp(connectionString) {
+export async function migrateUp(target) {
   const files = (await readdir(MIGRATIONS_DIR))
     .filter((name) => name.endsWith(".sql") && !name.endsWith(".down.sql"))
     .sort();
 
-  return withClient(connectionString, async (client) => {
+  return withClient(target, async (client) => {
     const { rows } = await client.query("SELECT name FROM schema_migrations");
     const applied = new Set(rows.map((row) => row.name));
     const pending = files.filter((name) => !applied.has(name));
@@ -52,8 +53,8 @@ export async function migrateUp(connectionString) {
 }
 
 /** Rollback migration mới nhất, trả về tên file hoặc null nếu không còn gì. */
-export async function migrateDown(connectionString) {
-  return withClient(connectionString, async (client) => {
+export async function migrateDown(target) {
+  return withClient(target, async (client) => {
     const { rows } = await client.query("SELECT name FROM schema_migrations ORDER BY name DESC LIMIT 1");
     if (rows.length === 0) return null;
 

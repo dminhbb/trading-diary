@@ -2,6 +2,8 @@
 
 ## 2026-12-27
 
+- **Đưa dữ liệu lên Supabase** (`REQ-20261227-12`): chạy migration `20261227a`, `20261227b` trên Supabase và chép 3 user từ DB local (`audit_logs` trống, không chép `sessions`). Kết nối qua Session pooler vì địa chỉ kết nối trực tiếp chỉ có IPv6. Bản deploy trên Cloudflare còn lỗi 500, chưa sửa.
+- **Chọn database** (`REQ-20261227-11`): `DB_MODE=local|supabase` trong `.env.local`; `DATABASE_URL` đổi tên thành `LOCAL_DATABASE_URL`. Migration `20261227b` bật Row Level Security cho mọi bảng để Data API của Supabase không đọc được. Test chỉ chạy trên database ở localhost. Chưa kết nối Supabase, chờ thông số.
 - **Chuẩn hoá giao diện** (`REQ-20261227-10`): cài skill `design-taste-frontend` bản chỉ có hướng dẫn (bỏ hook, script, ảnh) vào `.claude/skills/`; màu chuyển hết về token, thêm `PageHeader` và `TableAction`, một kiểu vòng focus, nút cao 44px trên màn hình cảm ứng, liên kết "Bỏ qua menu", nhãn "Password" thành "Mật khẩu".
 - **Cỡ chữ và logo** (`REQ-20261227-09`): `--text-app` từ 11.5px lên 12.5px; logo và favicon là icon Phosphor `CurrencyCircleDollar`.
 - **Font** (`REQ-20261227-08`): toàn ứng dụng dùng Segoe UI (font hệ thống) thay Geist.

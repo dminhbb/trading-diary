@@ -1,4 +1,5 @@
 import { Pool, type PoolClient } from "pg";
+import { databaseConfig } from "../../scripts/db-config.mjs";
 
 const MAX_CONNECTIONS = 5;
 
@@ -7,9 +8,8 @@ const globalForDb = globalThis as unknown as { pool?: Pool };
 
 export function getPool(): Pool {
   if (!globalForDb.pool) {
-    const connectionString = process.env.DATABASE_URL;
-    if (!connectionString) throw new Error("Thiếu biến môi trường DATABASE_URL.");
-    globalForDb.pool = new Pool({ connectionString, max: MAX_CONNECTIONS });
+    const { connectionString, ssl } = databaseConfig();
+    globalForDb.pool = new Pool({ connectionString, ssl, max: MAX_CONNECTIONS });
   }
   return globalForDb.pool;
 }
