@@ -11,7 +11,7 @@ export function createTestPool(): Pool {
 }
 
 export async function resetDatabase(db: Pool): Promise<void> {
-  await db.query("TRUNCATE catalog_items, audit_logs, sessions, users RESTART IDENTITY CASCADE");
+  await db.query("TRUNCATE feedback, catalog_items, audit_logs, sessions, users RESTART IDENTITY CASCADE");
   // Trả danh mục về đúng dữ liệu seed, vì có test sửa danh mục.
   await db.query(await readFile(new URL("../db/migrations/20261227d_journal_catalog_seed.sql", import.meta.url), "utf8"));
 }

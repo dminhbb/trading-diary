@@ -78,9 +78,37 @@ body {
     @apply inline-flex h-8 items-center rounded-full px-3 whitespace-nowrap font-medium;
   }
 
+  /* Khung chờ có vệt sáng chạy ngang. */
+  .skeleton {
+    @apply relative overflow-hidden rounded bg-line/60;
+  }
+
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(112deg, transparent 30%, rgb(255 255 255 / 0.7) 48%, transparent 66%);
+    animation: skeleton-sheen 1.55s linear infinite;
+  }
+
   .table-action {
     @apply inline-flex h-8 items-center justify-center gap-1 rounded-full border px-3 whitespace-nowrap cursor-pointer
       pointer-coarse:h-10;
+  }
+}
+
+@keyframes skeleton-sheen {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    display: none;
   }
 }
 

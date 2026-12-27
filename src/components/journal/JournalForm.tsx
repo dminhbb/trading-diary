@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useId, useState } from "react";
 import { FormError } from "@/components/ui/FormField";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { CardsSkeleton } from "@/components/ui/Skeleton";
 import { apiFetch, errorMessage } from "@/lib/api-client";
 import {
   type CatalogItem,
@@ -171,7 +172,14 @@ export function JournalForm({ entryId, userId }: JournalFormProps) {
   return (
     <>
       <PageHeader title={entryId === null ? "Thêm nhật ký" : "Sửa nhật ký"} />
-      {!values && !error && <p className="text-muted">Đang tải…</p>}
+      {!values && !error && (
+        <CardsSkeleton
+          cards={2}
+          rows={6}
+          className="mx-auto max-w-5xl space-y-4"
+          rowsClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+        />
+      )}
       {!values && error && (
         <div className="space-y-3">
           <FormError message={error} />

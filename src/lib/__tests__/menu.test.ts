@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACCOUNT_MENU, containsPath, MAIN_MENU, type MenuLevel1, visibleMenu } from "@/lib/menu";
+import { ACCOUNT_MENU, containsPath, FOOTER_MENU, MAIN_MENU, type MenuLevel1, visibleMenu } from "@/lib/menu";
 
 const THREE_LEVELS: MenuLevel1[] = [
   {
@@ -33,6 +33,12 @@ describe("visibleMenu", () => {
 
   it("USER thấy Trang chủ và Nhật ký giao dịch, không thấy Settings", () => {
     expect(ids(visibleMenu(MAIN_MENU, "USER"))).toEqual(["home", "journal"]);
+  });
+
+  it("chân sidebar có Góp ý kiến cho mọi role", () => {
+    for (const role of ["USER", "ADMIN"] as const) {
+      expect(visibleMenu(FOOTER_MENU, role)).toMatchObject([{ label: "Góp ý kiến", href: "/feedback" }]);
+    }
   });
 
   it("lọc theo role tới cấp 3 và ẩn nhóm không còn mục con", () => {

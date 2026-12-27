@@ -7,7 +7,7 @@ import type { Role } from "@/lib/auth/rules";
  */
 
 export type MenuAction = "change-password" | "sign-out";
-export type MenuIcon = "home" | "journal" | "settings" | "users" | "catalogs" | "key" | "sign-out";
+export type MenuIcon = "home" | "journal" | "settings" | "users" | "catalogs" | "feedback" | "key" | "sign-out";
 
 interface MenuBase {
   id: string;
@@ -40,6 +40,9 @@ export const MAIN_MENU: MenuLevel1[] = [
     ],
   },
 ];
+
+/** Mục ở chân sidebar, ngay trên nút tài khoản. */
+export const FOOTER_MENU: MenuLeaf[] = [{ id: "feedback", label: "Góp ý kiến", icon: "feedback", href: "/feedback" }];
 
 /** Các mục con của nút tài khoản ở chân sidebar. */
 export const ACCOUNT_MENU: MenuLeaf[] = [

@@ -8,7 +8,7 @@ import { ChangePasswordPopup } from "@/components/auth/ChangePasswordPopup";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { apiFetch, hardNavigate } from "@/lib/api-client";
 import type { AuthUser } from "@/lib/auth/user";
-import { ACCOUNT_MENU, containsPath, MAIN_MENU, type MenuAction, visibleMenu } from "@/lib/menu";
+import { ACCOUNT_MENU, containsPath, FOOTER_MENU, MAIN_MENU, type MenuAction, visibleMenu } from "@/lib/menu";
 import { itemClass, MenuItemIcon, MenuPopout } from "./SidebarMenu";
 
 const EXPANDED_KEY = "trading-diary.sidebar-expanded";
@@ -97,7 +97,23 @@ function Menu({ user, expanded, variant, onAction, onNavigate }: MenuProps) {
         )}
       </nav>
 
-      <div className="border-t border-white/10 p-3">
+      <div className="space-y-1 border-t border-white/10 p-3">
+        {visibleMenu(FOOTER_MENU, user.role).map(
+          (item) =>
+            item.href !== undefined && (
+              <Link
+                key={item.id}
+                href={item.href}
+                title={item.label}
+                onClick={() => select()}
+                aria-current={containsPath(item, pathname) ? "page" : undefined}
+                className={itemClass(containsPath(item, pathname))}
+              >
+                <MenuItemIcon icon={item.icon} size={20} />
+                {label(item.label)}
+              </Link>
+            ),
+        )}
         <MenuPopout
           {...popoutProps("account")}
           label={user.fullName}

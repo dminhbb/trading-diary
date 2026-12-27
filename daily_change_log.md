@@ -2,6 +2,8 @@
 
 ## 2026-12-27
 
+- **Góp ý kiến** (`REQ-20261227-18`): icon trên nút tài khoản mở `/feedback`. User gửi ý kiến (tối đa 1000 ký tự); admin xem bảng, sửa nội dung và trạng thái trong popup, xoá hẳn có xác nhận. Không lưu người gửi. Migration `20261227e` mới chạy trên database local, chưa chạy trên Supabase: phải chạy trước khi push.
+- **Phản hồi giao diện** (`REQ-20261227-17`): khung chờ có vệt sáng ở form, popup chi tiết, Danh mục; trang 404 riêng; nút "Hoàn tác" sau khi chuyển nhật ký vào Thùng rác. Ý tưởng chuyển thể từ Fragma UI (MIT), viết lại theo token và icon của ứng dụng, không thêm thư viện. Không đổi API hay schema.
 - **Nhật ký giao dịch** (`REQ-20261227-16`): CRUD nhật ký theo file mẫu (form 4 section, popup chi tiết), 10 danh mục dropdown kèm màn quản lý cho admin, chia sẻ toàn bộ nhật ký ở chế độ chỉ xem, thùng rác. Migration `20261227c`, `20261227d` đã chạy trên database local và Supabase; code chưa commit, chưa push.
 - **Sửa lỗi bước deploy trên Cloudflare** (`REQ-20261227-15`): thêm `localConnectionString` giả cho Hyperdrive trong `wrangler.jsonc`, vì lệnh deploy của OpenNext dựng thử binding và báo lỗi khi không có.
 - **Giảm CPU cho Cloudflare gói miễn phí** (`REQ-20261227-14`): băm mật khẩu bằng scrypt chi phí thấp thay bcrypt cost 12 (khoảng 280 ms xuống 2 ms), hash cũ tự chuyển khi đăng nhập đúng; trên Workers các truy vấn trong một request dùng lại kết nối.

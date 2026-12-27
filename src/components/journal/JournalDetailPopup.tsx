@@ -6,6 +6,7 @@ import { PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import { ContentPopup } from "@/components/ui/ContentPopup";
 import { confirmDialog } from "@/components/ui/dialogs";
 import { FormError } from "@/components/ui/FormField";
+import { CardsSkeleton } from "@/components/ui/Skeleton";
 import { apiFetch, errorMessage } from "@/lib/api-client";
 import {
   type CatalogItem,
@@ -105,7 +106,7 @@ export function JournalDetailPopup({ row, editable, onClose, onDeleted }: Detail
       }
     >
       <FormError message={error} />
-      {!data && !error && <p className="text-muted">Đang tải…</p>}
+      {!data && !error && <CardsSkeleton cards={3} rows={6} />}
       {data && (
         <div className="space-y-5">
           {JOURNAL_SECTIONS.map((section) => (

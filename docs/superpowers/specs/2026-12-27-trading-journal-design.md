@@ -44,6 +44,12 @@ Admin quản lý ở `/catalogs`: thêm, đổi tên, ngừng dùng/dùng lại,
 
 Xoá một dòng có popup xác nhận và chỉ chuyển vào Thùng rác. "Xoá thùng rác" xoá hẳn, có xác nhận.
 
+## Phản hồi giao diện (REQ-20261227-17)
+
+- Sau khi chuyển một dòng vào Thùng rác, danh sách hiện thông báo có nút "Hoàn tác" (dùng API khôi phục). Thông báo ở lại cho tới khi bấm đóng, hoàn tác hoặc xoá dòng khác.
+- Khi đang tải form, popup chi tiết và Danh mục: khung chờ có hình gần giống nội dung; vệt sáng tắt khi hệ điều hành bật giảm chuyển động.
+- Trang không tồn tại: thẻ 404 có nút về trang chủ. Ý tưởng bố cục và vệt sáng chuyển thể từ Fragma UI (MIT).
+
 ## Chia sẻ
 
 Chia sẻ **toàn bộ nhật ký** (chủ sản phẩm chốt). Người được chia sẻ thấy thêm một tab mang username người chia sẻ,

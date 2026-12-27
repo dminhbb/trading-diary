@@ -6,6 +6,7 @@ import { ContentPopup } from "@/components/ui/ContentPopup";
 import { confirmDialog } from "@/components/ui/dialogs";
 import { FormError, FormField } from "@/components/ui/FormField";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { CardsSkeleton } from "@/components/ui/Skeleton";
 import { TableAction } from "@/components/ui/TableAction";
 import { apiFetch, errorMessage } from "@/lib/api-client";
 import { CATALOG_NAME_MAX_LENGTH, CATALOGS, type CatalogItem } from "@/lib/journal/fields";
@@ -167,7 +168,9 @@ export function CatalogManagement() {
     <>
       <PageHeader title="Danh mục" />
       <FormError message={error} />
-      {items === null && !error && <p className="text-muted">Đang tải…</p>}
+      {items === null && !error && (
+        <CardsSkeleton cards={6} rows={4} className="mt-3 grid gap-4 md:grid-cols-2 xl:grid-cols-3" rowsClassName="grid-cols-1" />
+      )}
       {items && (
         <div className="mt-3 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {CATALOGS.map(({ code, label }) => (

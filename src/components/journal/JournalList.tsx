@@ -5,8 +5,10 @@ import { useEffect, useState } from "react";
 import { PlusIcon, ShareNetworkIcon, TrashIcon } from "@phosphor-icons/react";
 import { FormError } from "@/components/ui/FormField";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { UndoNotice } from "@/components/ui/UndoNotice";
 import { apiFetch, errorMessage } from "@/lib/api-client";
 import type { JournalRow, ShareUser } from "@/lib/journal/fields";
+import { displayDate } from "@/lib/journal/form";
 import { JournalDetailPopup } from "./JournalDetailPopup";
 import { JournalTable } from "./JournalTable";
 import { SharePopup } from "./SharePopup";
@@ -27,6 +29,9 @@ export function JournalList() {
   const [error, setError] = useState("");
   const [opened, setOpened] = useState<JournalRow | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  /** Dòng vừa chuyển vào Thùng rác, còn hoàn tác được. */
+  const [deleted, setDeleted] = useState<JournalRow | null>(null);
+  const [restoring, setRestoring] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -56,6 +61,18 @@ export function JournalList() {
     };
   }, [ownerId, version]);
 
+  async function undoDelete(row: JournalRow) {
+    setRestoring(true);
+    try {
+      await apiFetch(`/api/journal/${row.id}/restore`, { method: "POST" });
+      setVersion((value) => value + 1);
+    } catch (caught) {
+      setError(errorMessage(caught));
+    }
+    setDeleted(null);
+    setRestoring(false);
+  }
+
   const own = ownerId === null;
   const tabs = [{ id: null, label: "Của tôi" }, ...(sharing?.owners ?? []).map((o) => ({ id: o.id, label: o.username }))];
 
@@ -84,6 +101,17 @@ export function JournalList() {
       />
 
       <FormError message={error} />
+
+      <UndoNotice
+        message={
+          own && deleted
+            ? `Đã chuyển nhật ký ${deleted.symbol} ngày ${displayDate(deleted.entryDate)} vào Thùng rác.`
+            : null
+        }
+        busy={restoring}
+        onUndo={() => deleted && undoDelete(deleted)}
+        onClose={() => setDeleted(null)}
+      />
 
       {tabs.length > 1 && (
         <div role="tablist" aria-label="Nhật ký của" className="mt-3 flex gap-1 overflow-x-auto border-b border-line">
@@ -121,6 +149,7 @@ export function JournalList() {
           editable={own}
           onClose={() => setOpened(null)}
           onDeleted={() => {
+            setDeleted(opened);
             setOpened(null);
             setVersion((value) => value + 1);
           }}
