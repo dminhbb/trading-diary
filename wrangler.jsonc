@@ -11,6 +11,14 @@
   },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "trading-diary" }],
   // Kết nối PostgreSQL (Supabase). ID không phải bí mật; mật khẩu nằm trong cấu hình Hyperdrive trên Cloudflare.
-  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "2d2b8c8e68624c24af61ba89837b573e" }],
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "2d2b8c8e68624c24af61ba89837b573e",
+      // Chuỗi giả, không phải bí mật. Worker đã deploy không dùng tới, nhưng lệnh deploy đòi phải có để dựng thử binding.
+      // Chạy thử ở máy thì đặt biến CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE để ghi đè.
+      "localConnectionString": "postgresql://placeholder:placeholder@localhost:5432/placeholder"
+    }
+  ],
   "observability": { "enabled": true }
 }

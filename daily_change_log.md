@@ -2,6 +2,7 @@
 
 ## 2026-12-27
 
+- **Sửa lỗi bước deploy trên Cloudflare** (`REQ-20261227-15`): thêm `localConnectionString` giả cho Hyperdrive trong `wrangler.jsonc`, vì lệnh deploy của OpenNext dựng thử binding và báo lỗi khi không có.
 - **Giảm CPU cho Cloudflare gói miễn phí** (`REQ-20261227-14`): băm mật khẩu bằng scrypt chi phí thấp thay bcrypt cost 12 (khoảng 280 ms xuống 2 ms), hash cũ tự chuyển khi đăng nhập đúng; trên Workers các truy vấn trong một request dùng lại kết nối.
 - **Sửa lỗi 1101 trên Cloudflare** (`REQ-20261227-13`): tắt `cacheComponents` (làm Worker treo), nối database qua Hyperdrive với mỗi request một kết nối, thêm `wrangler.jsonc`, `open-next.config.ts`, chép đủ `pg-cloudflare` vào bản build. Đã chạy được trên runtime Workers ở máy; chưa deploy.
 - **Đưa dữ liệu lên Supabase** (`REQ-20261227-12`): chạy migration `20261227a`, `20261227b` trên Supabase và chép 3 user từ DB local (`audit_logs` trống, không chép `sessions`). Kết nối qua Session pooler vì địa chỉ kết nối trực tiếp chỉ có IPv6. Bản deploy trên Cloudflare còn lỗi 500, chưa sửa.
