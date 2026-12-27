@@ -8,7 +8,7 @@ import { getPool } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 
 export const SESSION_COOKIE = "td_session";
-const MAX_USER_ID = 2_147_483_647;
+const MAX_ID = 2_147_483_647;
 
 export function readSessionToken(request: Request): string | null {
   for (const part of (request.headers.get("cookie") ?? "").split(";")) {
@@ -62,11 +62,15 @@ export async function readBody<T extends z.ZodType>(request: Request, schema: T)
   return parsed.data;
 }
 
-export async function readUserId(params: Promise<{ id: string }>): Promise<number> {
-  const { id } = await params;
-  const value = /^\d+$/.test(id) ? Number(id) : 0;
-  if (value < 1 || value > MAX_USER_ID) throw new AppError("NOT_FOUND", 404, "Không tìm thấy user.");
-  return value;
+/** Đọc id dương từ URL; giá trị sai coi như không có. */
+export function parseId(value: string, notFoundMessage = "Không tìm thấy."): number {
+  const id = /^\d+$/.test(value) ? Number(value) : 0;
+  if (id < 1 || id > MAX_ID) throw new AppError("NOT_FOUND", 404, notFoundMessage);
+  return id;
+}
+
+export async function readId(params: Promise<{ id: string }>, notFoundMessage?: string): Promise<number> {
+  return parseId((await params).id, notFoundMessage);
 }
 
 /** Đổi AppError thành phản hồi JSON; lỗi khác chỉ ghi log ở server, không lộ chi tiết cho client. */

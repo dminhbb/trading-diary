@@ -1,5 +1,5 @@
 interface ApiOptions {
-  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   /** Màn đăng nhập tự xử lý 401 (sai mật khẩu) thay vì chuyển trang. */
   handleUnauthorized?: boolean;

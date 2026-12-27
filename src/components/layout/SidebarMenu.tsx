@@ -8,6 +8,8 @@ import {
   GearIcon,
   HouseIcon,
   KeyIcon,
+  ListBulletsIcon,
+  NotebookIcon,
   SignOutIcon,
   UsersIcon,
 } from "@phosphor-icons/react";
@@ -21,6 +23,8 @@ import {
 
 const ICONS: Record<MenuIcon, typeof HouseIcon> = {
   home: HouseIcon,
+  journal: NotebookIcon,
+  catalogs: ListBulletsIcon,
   settings: GearIcon,
   users: UsersIcon,
   key: KeyIcon,

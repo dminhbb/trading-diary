@@ -10,14 +10,15 @@ interface ContentPopupProps {
   children: ReactNode;
   /** Hàng nút chức năng ở chân popup, do từng chức năng tự khai báo. Bỏ trống thì không có chân. */
   actions?: ReactNode;
+  wide?: boolean;
 }
 
 /** Popup nội dung: tiêu đề, nút X, phần nội dung cuộn được và hàng nút chức năng. */
-export function ContentPopup({ title, onClose, children, actions }: ContentPopupProps) {
+export function ContentPopup({ title, onClose, children, actions, wide }: ContentPopupProps) {
   const titleId = useId();
 
   return (
-    <Modal labelledBy={titleId} onClose={onClose}>
+    <Modal labelledBy={titleId} onClose={onClose} wide={wide}>
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-line px-5">
         <h2 id={titleId} className="text-sm font-bold">
           {title}

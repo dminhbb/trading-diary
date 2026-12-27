@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ROLES } from "@/lib/auth/rules";
 import { getPool } from "@/lib/db";
-import { assertSameOrigin, errorResponse, readBody, readUserId, requireUser } from "@/lib/http";
+import { assertSameOrigin, errorResponse, readBody, readId, requireUser } from "@/lib/http";
 import { deleteUser, updateUser } from "@/lib/users/service";
 
 interface Context {
@@ -22,7 +22,7 @@ export async function PATCH(request: Request, { params }: Context): Promise<Next
   try {
     assertSameOrigin(request);
     const { user } = await requireUser(request, { role: "ADMIN" });
-    const id = await readUserId(params);
+    const id = await readId(params, "Không tìm thấy user.");
     const input = await readBody(request, patch);
     return NextResponse.json({ user: await updateUser(getPool(), user.id, id, input) });
   } catch (error) {
@@ -34,7 +34,7 @@ export async function DELETE(request: Request, { params }: Context): Promise<Nex
   try {
     assertSameOrigin(request);
     const { user } = await requireUser(request, { role: "ADMIN" });
-    await deleteUser(getPool(), user.id, await readUserId(params));
+    await deleteUser(getPool(), user.id, await readId(params, "Không tìm thấy user."));
     return NextResponse.json({ ok: true });
   } catch (error) {
     return errorResponse(error);

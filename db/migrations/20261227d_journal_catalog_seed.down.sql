@@ -1,0 +1,1 @@
+-- Không xoá dữ liệu riêng: danh mục mất theo bảng khi rollback 20261227c.

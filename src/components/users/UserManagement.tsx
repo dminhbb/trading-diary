@@ -114,7 +114,7 @@ export function UserManagement({ currentUserId }: { currentUserId: number }) {
   async function remove(user: AuthUser) {
     const confirmed = await confirmDialog({
       title: "Xoá user",
-      message: `Xoá hẳn ${user.username}? Thao tác này không hoàn tác được.`,
+      message: `Xoá hẳn ${user.username}, gồm cả nhật ký giao dịch của user này? Thao tác này không hoàn tác được.`,
       confirmLabel: "Xoá",
       danger: true,
     });

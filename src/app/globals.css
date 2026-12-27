@@ -58,7 +58,7 @@ body {
   }
 
   .btn {
-    @apply inline-flex h-[38px] items-center justify-center gap-1.5 rounded-lg px-4 font-medium
+    @apply inline-flex h-[38px] items-center justify-center gap-1.5 rounded-lg px-4 font-medium whitespace-nowrap
       cursor-pointer pointer-coarse:h-11 disabled:cursor-not-allowed disabled:opacity-60;
   }
 

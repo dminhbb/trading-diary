@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getSessionUser } from "@/lib/session";
 
@@ -12,7 +13,11 @@ export default async function HomePage() {
       <PageHeader title="Trang chủ" />
       <div className="card p-5">
         <p>Xin chào {user?.fullName}.</p>
-        <p className="mt-1 text-muted">Nhật ký giao dịch sẽ xuất hiện ở đây.</p>
+        <p className="mt-3">
+          <Link href="/journal" className="btn btn-primary">
+            Mở nhật ký giao dịch
+          </Link>
+        </p>
       </div>
     </>
   );

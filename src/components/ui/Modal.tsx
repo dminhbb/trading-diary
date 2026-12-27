@@ -8,13 +8,15 @@ interface ModalProps {
   labelledBy: string;
   describedBy?: string;
   role?: "dialog" | "alertdialog";
+  /** Popup rộng cho nội dung nhiều cột. */
+  wide?: boolean;
 }
 
 /**
  * Khung nền của mọi popup; không dùng trực tiếp mà qua ContentPopup hoặc MessagePopup. Dùng <dialog> gốc của
  * trình duyệt nên có sẵn: giữ focus trong popup, Escape chỉ đóng popup trên cùng, và chỉ đặt focus lúc mở.
  */
-export function Modal({ onClose, children, labelledBy, describedBy, role = "dialog" }: ModalProps) {
+export function Modal({ onClose, children, labelledBy, describedBy, role = "dialog", wide }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -36,7 +38,9 @@ export function Modal({ onClose, children, labelledBy, describedBy, role = "dial
         event.preventDefault();
         onClose();
       }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(28rem,calc(100vw-2rem))] flex-col rounded-2xl bg-panel p-0 text-ink shadow-2xl open:flex"
+      className={`m-auto max-h-[calc(100dvh-2rem)] ${
+        wide ? "w-[min(56rem,calc(100vw-2rem))]" : "w-[min(28rem,calc(100vw-2rem))]"
+      } flex-col rounded-2xl bg-panel p-0 text-ink shadow-2xl open:flex`}
     >
       {children}
     </dialog>

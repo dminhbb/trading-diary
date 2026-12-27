@@ -2,6 +2,7 @@
 
 ## 2026-12-27
 
+- **Nhật ký giao dịch** (`REQ-20261227-16`): CRUD nhật ký theo file mẫu (form 4 section, popup chi tiết), 10 danh mục dropdown kèm màn quản lý cho admin, chia sẻ toàn bộ nhật ký ở chế độ chỉ xem, thùng rác. Migration `20261227c`, `20261227d` đã chạy trên database local và Supabase; code chưa commit, chưa push.
 - **Sửa lỗi bước deploy trên Cloudflare** (`REQ-20261227-15`): thêm `localConnectionString` giả cho Hyperdrive trong `wrangler.jsonc`, vì lệnh deploy của OpenNext dựng thử binding và báo lỗi khi không có.
 - **Giảm CPU cho Cloudflare gói miễn phí** (`REQ-20261227-14`): băm mật khẩu bằng scrypt chi phí thấp thay bcrypt cost 12 (khoảng 280 ms xuống 2 ms), hash cũ tự chuyển khi đăng nhập đúng; trên Workers các truy vấn trong một request dùng lại kết nối.
 - **Sửa lỗi 1101 trên Cloudflare** (`REQ-20261227-13`): tắt `cacheComponents` (làm Worker treo), nối database qua Hyperdrive với mỗi request một kết nối, thêm `wrangler.jsonc`, `open-next.config.ts`, chép đủ `pg-cloudflare` vào bản build. Đã chạy được trên runtime Workers ở máy; chưa deploy.

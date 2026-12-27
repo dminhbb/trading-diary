@@ -26,13 +26,13 @@ const THREE_LEVELS: MenuLevel1[] = [
 const ids = (items: { id: string }[]) => items.map((item) => item.id);
 
 describe("visibleMenu", () => {
-  it("ADMIN thấy Settings → Quản lý user", () => {
+  it("ADMIN thấy Settings → Quản lý user, Danh mục", () => {
     const settings = visibleMenu(MAIN_MENU, "ADMIN").find((item) => item.id === "settings");
-    expect(ids(settings?.children ?? [])).toEqual(["user-management"]);
+    expect(ids(settings?.children ?? [])).toEqual(["user-management", "catalogs"]);
   });
 
-  it("USER chỉ thấy Trang chủ", () => {
-    expect(ids(visibleMenu(MAIN_MENU, "USER"))).toEqual(["home"]);
+  it("USER thấy Trang chủ và Nhật ký giao dịch, không thấy Settings", () => {
+    expect(ids(visibleMenu(MAIN_MENU, "USER"))).toEqual(["home", "journal"]);
   });
 
   it("lọc theo role tới cấp 3 và ẩn nhóm không còn mục con", () => {

@@ -7,7 +7,7 @@ import type { Role } from "@/lib/auth/rules";
  */
 
 export type MenuAction = "change-password" | "sign-out";
-export type MenuIcon = "home" | "settings" | "users" | "key" | "sign-out";
+export type MenuIcon = "home" | "journal" | "settings" | "users" | "catalogs" | "key" | "sign-out";
 
 interface MenuBase {
   id: string;
@@ -28,12 +28,16 @@ export type MenuLevel1 = MenuLeaf | MenuGroup<MenuLevel2>;
 
 export const MAIN_MENU: MenuLevel1[] = [
   { id: "home", label: "Trang chủ", icon: "home", href: "/" },
+  { id: "journal", label: "Nhật ký giao dịch", icon: "journal", href: "/journal" },
   {
     id: "settings",
     label: "Settings",
     icon: "settings",
     roles: ["ADMIN"],
-    children: [{ id: "user-management", label: "Quản lý user", icon: "users", href: "/user-management" }],
+    children: [
+      { id: "user-management", label: "Quản lý user", icon: "users", href: "/user-management" },
+      { id: "catalogs", label: "Danh mục", icon: "catalogs", href: "/catalogs" },
+    ],
   },
 ];
 
