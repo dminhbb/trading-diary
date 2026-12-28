@@ -4,9 +4,14 @@ import { useId, useState } from "react";
 import { ContentPopup } from "@/components/ui/ContentPopup";
 import { FormError } from "@/components/ui/FormField";
 import { apiFetch, errorMessage } from "@/lib/api-client";
-import type { ShareUser } from "@/lib/journal/fields";
+import type { ShareUser } from "@/lib/sharing";
 
 interface ShareProps {
+  title: string;
+  /** Câu giải thích người được chia sẻ xem được gì. */
+  description: string;
+  /** API chia sẻ của chức năng, ví dụ "/api/journal/shares". */
+  endpoint: string;
   users: ShareUser[];
   viewers: ShareUser[];
   /** Tải lại tình trạng chia sẻ sau khi thay đổi. */
@@ -14,7 +19,7 @@ interface ShareProps {
   onClose: () => void;
 }
 
-export function SharePopup({ users, viewers, onChanged, onClose }: ShareProps) {
+export function SharePopup({ title, description, endpoint, users, viewers, onChanged, onClose }: ShareProps) {
   const [selected, setSelected] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -36,7 +41,7 @@ export function SharePopup({ users, viewers, onChanged, onClose }: ShareProps) {
 
   return (
     <ContentPopup
-      title="Chia sẻ nhật ký"
+      title={title}
       onClose={onClose}
       actions={
         <button type="button" className="btn btn-secondary" onClick={onClose}>
@@ -45,10 +50,7 @@ export function SharePopup({ users, viewers, onChanged, onClose }: ShareProps) {
       }
     >
       <div className="space-y-4">
-        <p className="text-muted">
-          Người được chia sẻ xem được toàn bộ nhật ký của bạn, kể cả các dòng thêm sau này. Họ chỉ xem, không sửa hay xoá
-          được.
-        </p>
+        <p className="text-muted">{description}</p>
         <div className="space-y-1">
           <label htmlFor={selectId} className="block font-medium">
             Chia sẻ cho
@@ -72,7 +74,7 @@ export function SharePopup({ users, viewers, onChanged, onClose }: ShareProps) {
               className="btn btn-primary shrink-0"
               disabled={busy || !selected}
               onClick={() =>
-                run(() => apiFetch("/api/journal/shares", { method: "POST", body: { viewerId: Number(selected) } }))
+                run(() => apiFetch(endpoint, { method: "POST", body: { viewerId: Number(selected) } }))
               }
             >
               Chia sẻ
@@ -93,7 +95,7 @@ export function SharePopup({ users, viewers, onChanged, onClose }: ShareProps) {
                   type="button"
                   className="table-action border-danger/40 text-danger hover:bg-danger/10"
                   disabled={busy}
-                  onClick={() => run(() => apiFetch(`/api/journal/shares/${viewer.id}`, { method: "DELETE" }))}
+                  onClick={() => run(() => apiFetch(`${endpoint}/${viewer.id}`, { method: "DELETE" }))}
                 >
                   Thu hồi
                 </button>

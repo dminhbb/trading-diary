@@ -1,5 +1,6 @@
 import type { Pool } from "pg";
 import { AppError } from "@/lib/errors";
+import { sharingOf } from "@/lib/sharing";
 import {
   JOURNAL_FIELDS,
   type JournalEntry,
@@ -7,12 +8,14 @@ import {
   type JournalInput,
   type JournalRow,
   NUMBER_LIMITS,
-  type ShareUser,
   TEXT_MAX_LENGTH,
 } from "./fields";
 
 const MAX_ID = 2_147_483_647;
 const TITLE_LENGTH = 100;
+
+const sharing = sharingOf("journal_shares");
+export const { listShares, addShare, removeShare, listSharedOwners } = sharing;
 
 type Value = string | number | null;
 
@@ -114,13 +117,7 @@ function shorten(row: JournalRow): JournalRow {
 }
 
 export async function listEntries(db: Pool, viewerId: number, ownerId = viewerId): Promise<JournalRow[]> {
-  if (ownerId !== viewerId) {
-    const shared = await db.query("SELECT 1 FROM journal_shares WHERE owner_id = $1 AND viewer_id = $2", [
-      ownerId,
-      viewerId,
-    ]);
-    if (shared.rows.length === 0) throw notFound();
-  }
+  if (ownerId !== viewerId && !(await sharing.canView(db, ownerId, viewerId))) throw notFound();
   const { rows } = await db.query<JournalRow>(
     `${ROWS_SQL} AND e.deleted_at IS NULL ORDER BY e.entry_date DESC, e.id DESC`,
     [ownerId],
@@ -190,43 +187,4 @@ export async function restoreEntry(db: Pool, userId: number, id: number): Promis
 export async function emptyTrash(db: Pool, userId: number): Promise<number> {
   const result = await db.query("DELETE FROM journal_entries WHERE user_id = $1 AND deleted_at IS NOT NULL", [userId]);
   return result.rowCount ?? 0;
-}
-
-/** `viewers`: người đang được xem nhật ký của `ownerId`; `users`: những người có thể chọn để chia sẻ. */
-export async function listShares(db: Pool, ownerId: number): Promise<{ viewers: ShareUser[]; users: ShareUser[] }> {
-  const fields = `u.id, u.username, u.full_name AS "fullName"`;
-  const viewers = await db.query<ShareUser>(
-    `SELECT ${fields} FROM journal_shares s JOIN users u ON u.id = s.viewer_id
-     WHERE s.owner_id = $1 ORDER BY lower(u.username)`,
-    [ownerId],
-  );
-  const users = await db.query<ShareUser>(
-    `SELECT ${fields} FROM users u WHERE u.id <> $1 AND u.is_active ORDER BY lower(u.username)`,
-    [ownerId],
-  );
-  return { viewers: viewers.rows, users: users.rows };
-}
-
-export async function addShare(db: Pool, ownerId: number, viewerId: number): Promise<void> {
-  const viewer = await db.query("SELECT 1 FROM users WHERE id = $1 AND id <> $2 AND is_active", [viewerId, ownerId]);
-  if (viewer.rows.length === 0) throw new AppError("INVALID_VIEWER", 400, "Không chia sẻ được cho user này.");
-
-  await db.query("INSERT INTO journal_shares (owner_id, viewer_id) VALUES ($1, $2) ON CONFLICT DO NOTHING", [
-    ownerId,
-    viewerId,
-  ]);
-}
-
-export async function removeShare(db: Pool, ownerId: number, viewerId: number): Promise<void> {
-  await db.query("DELETE FROM journal_shares WHERE owner_id = $1 AND viewer_id = $2", [ownerId, viewerId]);
-}
-
-/** Những người đã chia sẻ nhật ký cho `viewerId`; mỗi người là một tab. */
-export async function listSharedOwners(db: Pool, viewerId: number): Promise<{ id: number; username: string }[]> {
-  const { rows } = await db.query<{ id: number; username: string }>(
-    `SELECT u.id, u.username FROM journal_shares s JOIN users u ON u.id = s.owner_id
-     WHERE s.viewer_id = $1 ORDER BY lower(u.username)`,
-    [viewerId],
-  );
-  return rows;
 }

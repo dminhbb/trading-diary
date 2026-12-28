@@ -1,7 +1,13 @@
 # Daily change log
 
+## 2026-12-28
+
+- **Form chấm điểm** (`REQ-20261228-02`): bảng co giãn vừa cửa sổ trình duyệt (chỉ cuộn khi cửa sổ quá nhỏ), ô nhập nền xám nhạt, dòng Tổng điểm nền trắng chữ navy đậm. Chưa commit.
+- **Bảng chấm điểm** (`REQ-20261228-01`): trang `/bangchamdiem` theo file mẫu B2:G18 (ô vàng nhập, ô xanh tự tính, Đạt khi tổng ≥ 7), mã đợt 5 ký tự, chia sẻ chỉ xem như nhật ký (phần chia sẻ chuyển sang dùng chung ở `lib/sharing.ts`). Chưa có chức năng xoá đợt. Migration `20261228a` đã chạy trên database local và Supabase (theo yêu cầu của chủ sản phẩm); chưa commit.
+
 ## 2026-12-27
 
+- Đã chạy migration `20261227e` (`REQ-20261227-18`, bảng `feedback`) lên Supabase theo yêu cầu của chủ sản phẩm; code đã được commit và push (`4652dfa`).
 - **Góp ý kiến** (`REQ-20261227-18`): icon trên nút tài khoản mở `/feedback`. User gửi ý kiến (tối đa 1000 ký tự); admin xem bảng, sửa nội dung và trạng thái trong popup, xoá hẳn có xác nhận. Không lưu người gửi. Migration `20261227e` mới chạy trên database local, chưa chạy trên Supabase: phải chạy trước khi push.
 - **Phản hồi giao diện** (`REQ-20261227-17`): khung chờ có vệt sáng ở form, popup chi tiết, Danh mục; trang 404 riêng; nút "Hoàn tác" sau khi chuyển nhật ký vào Thùng rác. Ý tưởng chuyển thể từ Fragma UI (MIT), viết lại theo token và icon của ứng dụng, không thêm thư viện. Không đổi API hay schema.
 - **Nhật ký giao dịch** (`REQ-20261227-16`): CRUD nhật ký theo file mẫu (form 4 section, popup chi tiết), 10 danh mục dropdown kèm màn quản lý cho admin, chia sẻ toàn bộ nhật ký ở chế độ chỉ xem, thùng rác. Migration `20261227c`, `20261227d` đã chạy trên database local và Supabase; code chưa commit, chưa push.

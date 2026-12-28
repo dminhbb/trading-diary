@@ -67,11 +67,7 @@ export interface JournalRow {
   title: string | null;
 }
 
-export interface ShareUser {
-  id: number;
-  username: string;
-  fullName: string;
-}
+export type { ShareUser } from "@/lib/sharing";
 
 export type JournalField = { key: keyof JournalInput; label: string; required?: boolean } & (
   | { kind: "select"; catalog: CatalogCode }

@@ -5,13 +5,13 @@ import { useEffect, useState } from "react";
 import { PlusIcon, ShareNetworkIcon, TrashIcon } from "@phosphor-icons/react";
 import { FormError } from "@/components/ui/FormField";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { SharePopup } from "@/components/ui/SharePopup";
 import { UndoNotice } from "@/components/ui/UndoNotice";
 import { apiFetch, errorMessage } from "@/lib/api-client";
 import type { JournalRow, ShareUser } from "@/lib/journal/fields";
 import { displayDate } from "@/lib/journal/form";
 import { JournalDetailPopup } from "./JournalDetailPopup";
 import { JournalTable } from "./JournalTable";
-import { SharePopup } from "./SharePopup";
 
 interface Sharing {
   users: ShareUser[];
@@ -157,6 +157,9 @@ export function JournalList() {
       )}
       {shareOpen && sharing && (
         <SharePopup
+          title="Chia sẻ nhật ký"
+          description="Người được chia sẻ xem được toàn bộ nhật ký của bạn, kể cả các dòng thêm sau này. Họ chỉ xem, không sửa hay xoá được."
+          endpoint="/api/journal/shares"
           users={sharing.users}
           viewers={sharing.viewers}
           onChanged={() => setSharingVersion((value) => value + 1)}

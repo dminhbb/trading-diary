@@ -18,6 +18,9 @@
   --color-nav: #102a56;
   --color-nav-deep: #0b1f43;
   --color-nav-active: #1769e8;
+  /* Màu ô của bảng chấm điểm: hàng đầu theo file mẫu, ô nhập được màu xám nhạt. */
+  --color-sheet-header: #b5e5e8;
+  --color-sheet-input: #e9e9e9;
   /* Font hệ thống: Segoe UI; máy không có (macOS, Linux, Android, iOS) dùng font giao diện mặc định. */
   --font-sans: "Segoe UI", system-ui, sans-serif;
   --font-mono: var(--font-sans);
@@ -89,6 +92,28 @@ body {
     inset: 0;
     background: linear-gradient(112deg, transparent 30%, rgb(255 255 255 / 0.7) 48%, transparent 66%);
     animation: skeleton-sheen 1.55s linear infinite;
+  }
+
+  /* Ô nhập trong bảng chấm điểm: trông như ô thường, chỉ thành ô nhập khi đang chọn. */
+  .sheet-cell {
+    @apply block min-h-[2em] w-full rounded-none border-0 bg-transparent px-[0.5em] py-[0.35em] text-center text-ink
+      outline-none pointer-coarse:min-h-10 focus:bg-panel focus:ring-2 focus:ring-accent focus:ring-inset;
+  }
+
+  select.sheet-cell {
+    @apply cursor-pointer appearance-none truncate;
+    text-align-last: center;
+  }
+
+  input[type="date"].sheet-cell:not(:focus)::-webkit-calendar-picker-indicator {
+    opacity: 0;
+  }
+
+  /* Cỡ chữ theo khung chứa (container-type: size) nên cả bảng co giãn theo cửa sổ; nhỏ hơn cỡ tối thiểu thì cuộn. */
+  .sheet-table {
+    @apply w-full min-w-[76em] table-fixed border-collapse leading-snug;
+    font-size: clamp(10px, min(1.3cqw, 2.4cqh), 20px);
+    height: min(100cqh, 46em);
   }
 
   .table-action {

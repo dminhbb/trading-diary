@@ -31,8 +31,9 @@ describe("visibleMenu", () => {
     expect(ids(settings?.children ?? [])).toEqual(["user-management", "catalogs"]);
   });
 
-  it("USER thấy Trang chủ và Nhật ký giao dịch, không thấy Settings", () => {
-    expect(ids(visibleMenu(MAIN_MENU, "USER"))).toEqual(["home", "journal"]);
+  it("USER thấy Trang chủ, Nhật ký giao dịch, Bảng chấm điểm, không thấy Settings", () => {
+    expect(ids(visibleMenu(MAIN_MENU, "USER"))).toEqual(["home", "journal", "scorecard"]);
+    expect(MAIN_MENU.find((item) => item.id === "scorecard")).toMatchObject({ label: "Bảng chấm điểm", href: "/bangchamdiem" });
   });
 
   it("chân sidebar có Góp ý kiến cho mọi role", () => {
